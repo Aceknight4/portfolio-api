@@ -5,6 +5,7 @@ from django.http import Http404
 from rest_framework import viewsets, generics, status, filters
 from rest_framework.response import Response
 from rest_framework.permissions import AllowAny
+from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
 from .models import Profile, Project, Skill, Experience, ContactMessage
@@ -15,6 +16,7 @@ from .serializers import (
     AdminSkillSerializer, AdminExperienceSerializer,
     AdminMessageSerializer,
 )
+from .notifications import notify_new_message
 from .permissions import IsAdminOrReadOnly, IsAdminOnly
 
 logger = logging.getLogger(__name__)
@@ -121,11 +123,14 @@ class ContactCreateView(generics.CreateAPIView):
     """
     serializer_class   = ContactMessageCreateSerializer
     permission_classes = [AllowAny]
+    throttle_classes   = [ScopedRateThrottle]   # limit per IP: see THROTTLE_RATES['contact']
+    throttle_scope     = 'contact'
 
     def create(self, request, *args, **kwargs):
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        serializer.save()
+        message = serializer.save()
+        notify_new_message(message)   # best-effort email; the message is already stored
         return Response(
             {'detail': 'Message received. I will be in touch soon.'},
             status=status.HTTP_201_CREATED

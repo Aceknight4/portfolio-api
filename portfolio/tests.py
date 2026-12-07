@@ -168,6 +168,10 @@ class SkillAndExperienceApiTests(APITestCase):
 # ─── contact + admin access ───────────────────────────────────────────────────
 
 class ContactTests(APITestCase):
+    def setUp(self):
+        from django.core.cache import cache
+        cache.clear()   # the contact throttle counts per IP in the cache
+
     def test_public_can_submit(self):
         res = self.client.post(reverse('contact'), {
             'name': 'Ada', 'email': 'ada@example.com', 'message': 'Hello, interested in a contract.',
@@ -181,6 +185,37 @@ class ContactTests(APITestCase):
         }, format='json')
         self.assertEqual(res.status_code, 400)
         self.assertEqual(ContactMessage.objects.count(), 0)
+
+    def test_submit_triggers_email_with_reply_to(self):
+        with mock.patch('portfolio.views.notify_new_message') as notify:
+            self.client.post(reverse('contact'), {
+                'name': 'Ada', 'email': 'ada@example.com', 'message': 'Hello, interested in a contract.',
+            }, format='json')
+        notify.assert_called_once()
+        from portfolio.notifications import build_payload
+        with override_settings(CONTACT_TO_EMAIL='me@example.com', CONTACT_FROM_EMAIL='Site <a@b.c>'):
+            payload = build_payload(notify.call_args[0][0])
+        self.assertEqual(payload['to'], ['me@example.com'])
+        self.assertEqual(payload['reply_to'], 'ada@example.com')
+
+    def test_email_failure_never_breaks_submit(self):
+        with override_settings(RESEND_API_KEY='k', CONTACT_TO_EMAIL='me@example.com'), \
+             mock.patch('portfolio.notifications.urllib.request.urlopen', side_effect=OSError('down')):
+            from portfolio.notifications import _send
+            self.assertFalse(_send({'to': ['me@example.com']}))
+
+    def test_unconfigured_email_is_skipped(self):
+        from portfolio.notifications import _send
+        with override_settings(RESEND_API_KEY='', CONTACT_TO_EMAIL=''):
+            self.assertFalse(_send({}))
+
+    def test_contact_is_rate_limited(self):
+        with mock.patch('portfolio.views.notify_new_message'):
+            codes = [self.client.post(reverse('contact'), {
+                'name': 'Bot', 'email': 'b@example.com', 'message': 'spam spam spam spam',
+            }, format='json').status_code for _ in range(7)]
+        self.assertEqual(codes[:5], [201] * 5)
+        self.assertEqual(codes[5], 429)
 
     def test_public_cannot_read_messages(self):
         res = self.client.get(reverse('admin-message-list'))

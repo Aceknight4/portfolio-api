@@ -153,7 +153,16 @@ REST_FRAMEWORK = {
     ],
     'DEFAULT_PAGINATION_CLASS': 'rest_framework.pagination.PageNumberPagination',
     'PAGE_SIZE': 20,
+    # Render sits behind one proxy; without this every visitor shares the proxy's IP.
+    'NUM_PROXIES': 1,
+    'DEFAULT_THROTTLE_RATES': {'contact': '5/hour'},
 }
+
+# ─── Contact-form email (Resend HTTPS API) ────────────────────────────────────
+# Messages are always stored; these only control the email copy sent to you.
+RESEND_API_KEY     = config('RESEND_API_KEY', default='')
+CONTACT_TO_EMAIL   = config('CONTACT_TO_EMAIL', default='')
+CONTACT_FROM_EMAIL = config('CONTACT_FROM_EMAIL', default='Portfolio <onboarding@resend.dev>')
 
 # ─── CORS ─────────────────────────────────────────────────────────────────────
 # The production frontend origin is allowed by default; override with the

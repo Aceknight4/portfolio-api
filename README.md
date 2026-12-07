@@ -61,3 +61,13 @@ curl -si $API/api/projects/ -H 'Origin: https://moiport.netlify.app' | head -20
 | `503 {"database":"unavailable"}` | database paused/expired/wrong URL | restore/recreate DB, fix `DATABASE_URL`, redeploy |
 | `200` with `"count": 0` | database empty/new | `python manage.py seed_portfolio` (or redeploy: `build.sh` seeds an empty DB) |
 | `500` | see traceback in logs (now printed to stdout) | |
+
+
+## Contact-form email
+
+`POST /api/contact/` always stores the message (visible in the dashboard inbox) and then, if
+configured, emails you a copy with *Reply-To* set to the visitor. It is rate-limited to 5 per hour
+per IP. Email goes through [Resend](https://resend.com)'s HTTPS API, because free Render services
+block SMTP. Set on Render: `RESEND_API_KEY` and `CONTACT_TO_EMAIL`. Optional `CONTACT_FROM_EMAIL`
+(default `Portfolio <onboarding@resend.dev>`, which can only deliver to the address you signed up to
+Resend with; verify your own domain to send from it). If unset, messages are still stored.

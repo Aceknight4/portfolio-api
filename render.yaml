@@ -23,3 +23,7 @@ services:
         value: https://moiport.netlify.app
       - key: CSRF_TRUSTED_ORIGINS
         value: https://moiport.netlify.app
+      - key: RESEND_API_KEY
+        sync: false          # from resend.com > API Keys; enables the email copy of contact messages
+      - key: CONTACT_TO_EMAIL
+        sync: false          # the inbox that should receive messages
