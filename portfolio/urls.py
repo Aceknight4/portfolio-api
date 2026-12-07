@@ -17,6 +17,7 @@ admin_router.register('messages',   views.AdminMessageViewSet,    basename='admi
 
 urlpatterns = [
     # public endpoints
+    path('health/',    views.HealthView.as_view(), name='health'),
     path('profile/',   views.ProfileView.as_view(), name='profile'),
     path('contact/',   views.ContactCreateView.as_view(), name='contact'),
     path('',           include(public_router.urls)),

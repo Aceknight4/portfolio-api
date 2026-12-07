@@ -1,6 +1,11 @@
+import logging
+
+from django.db import connection
+from django.http import Http404
 from rest_framework import viewsets, generics, status, filters
 from rest_framework.response import Response
 from rest_framework.permissions import AllowAny
+from rest_framework.views import APIView
 
 from .models import Profile, Project, Skill, Experience, ContactMessage
 from .serializers import (
@@ -12,22 +17,58 @@ from .serializers import (
 )
 from .permissions import IsAdminOrReadOnly, IsAdminOnly
 
+logger = logging.getLogger(__name__)
+
+
+def get_profile_or_404():
+    """The singleton Profile, or a real 404 (not an empty 200) if unseeded."""
+    profile = Profile.objects.first()
+    if profile is None:
+        raise Http404('Profile has not been created yet.')
+    return profile
+
 
 # ════════════════════════════════════════════════════════
 #  PUBLIC VIEWS — no token required
 # ════════════════════════════════════════════════════════
 
+class HealthView(APIView):
+    """
+    GET /api/health/
+    Liveness + database probe. Used by the frontend to wake a spun-down
+    free instance and by humans to tell "API down" from "database down":
+
+      200 {"status": "ok",       "database": "ok"}
+      503 {"status": "degraded", "database": "unavailable"}
+    """
+    permission_classes     = [AllowAny]
+    authentication_classes = []
+
+    def get(self, request):
+        try:
+            with connection.cursor() as cursor:
+                cursor.execute('SELECT 1')
+            payload, code = {'status': 'ok', 'database': 'ok'}, status.HTTP_200_OK
+        except Exception:
+            logger.exception('Health check failed: database unavailable')
+            payload = {'status': 'degraded', 'database': 'unavailable'}
+            code = status.HTTP_503_SERVICE_UNAVAILABLE
+        response = Response(payload, status=code)
+        response['Cache-Control'] = 'no-store'
+        return response
+
+
 class ProfileView(generics.RetrieveAPIView):
     """
     GET /api/profile/
-    Returns the single Profile record.
+    Returns the single Profile record (404 until one exists).
     No ID needed — only one ever exists.
     """
     serializer_class   = ProfileSerializer
     permission_classes = [AllowAny]
 
     def get_object(self):
-        return Profile.objects.first()
+        return get_profile_or_404()
 
 
 class ProjectViewSet(viewsets.ReadOnlyModelViewSet):
@@ -104,7 +145,7 @@ class AdminProfileView(generics.RetrieveUpdateAPIView):
     permission_classes = [IsAdminOnly]
 
     def get_object(self):
-        return Profile.objects.first()
+        return get_profile_or_404()
 
 
 class AdminProjectViewSet(viewsets.ModelViewSet):
