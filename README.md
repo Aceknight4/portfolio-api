@@ -71,3 +71,10 @@ per IP. Email goes through [Resend](https://resend.com)'s HTTPS API, because fre
 block SMTP. Set on Render: `RESEND_API_KEY` and `CONTACT_TO_EMAIL`. Optional `CONTACT_FROM_EMAIL`
 (default `Portfolio <onboarding@resend.dev>`, which can only deliver to the address you signed up to
 Resend with; verify your own domain to send from it). If unset, messages are still stored.
+
+## Dashboard login without a shell
+
+Free Render services have no Shell. Set `DJANGO_SUPERUSER_USERNAME`, `DJANGO_SUPERUSER_EMAIL` and
+`DJANGO_SUPERUSER_PASSWORD` in Render and redeploy: `build.sh` creates the user (no-op if it exists).
+Log in at `/login` on the site, then delete the password variable. The login must be `is_staff`;
+`createsuperuser` sets that.

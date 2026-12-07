@@ -12,3 +12,10 @@ pip install -r requirements.txt
 python manage.py collectstatic --no-input
 python manage.py migrate --no-input
 python manage.py seed_portfolio --if-empty
+
+# Optional: create the dashboard login without a shell (free Render services have none).
+# Set DJANGO_SUPERUSER_USERNAME / DJANGO_SUPERUSER_EMAIL / DJANGO_SUPERUSER_PASSWORD in Render.
+# Safe to leave in place: if the user already exists this is a harmless no-op.
+if [ -n "${DJANGO_SUPERUSER_PASSWORD:-}" ]; then
+  python manage.py createsuperuser --no-input || echo "Superuser already exists, skipping."
+fi

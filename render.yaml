@@ -27,3 +27,9 @@ services:
         sync: false          # from resend.com > API Keys; enables the email copy of contact messages
       - key: CONTACT_TO_EMAIL
         sync: false          # the inbox that should receive messages
+      - key: DJANGO_SUPERUSER_USERNAME
+        sync: false
+      - key: DJANGO_SUPERUSER_EMAIL
+        sync: false
+      - key: DJANGO_SUPERUSER_PASSWORD
+        sync: false          # remove this variable after the first successful deploy

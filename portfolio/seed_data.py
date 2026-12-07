@@ -7,10 +7,11 @@ Lower `order` = shown first, so security & automation work leads.
 """
 
 PROFILE = {'name': 'Seppo Anel Graph Mbake',
- 'headline': 'Full-Stack Developer · Security Engineer · Available for contracts',
- 'bio': 'I build secure web applications and REST APIs using Django and React TypeScript. With a '
-        'B.Tech in Network Security and hands-on cybersecurity experience, I bring security-first '
-        'thinking to every product I build. Available for remote contracts and relocation.',
+ 'headline': 'SOC Analyst · Security Automation Engineer · Full-Stack Developer',
+ 'bio': 'I am a SOC analyst and security automation engineer: I build detection tooling, log '
+        'analysis pipelines and the Python and Bash automation around them. With a B.Tech in '
+        'Network Security, I also ship full-stack products with Django and React TypeScript. '
+        'Available for remote contracts and relocation.',
  'location': 'Buea, Cameroon',
  'email': 'annelgraph46@gmail.com',
  'github_url': 'https://github.com/Aceknight4',
