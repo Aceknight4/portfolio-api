@@ -313,8 +313,8 @@ class SeedCommandTests(APITestCase):
     def test_seeds_everything_once(self):
         self.seed()
         self.assertEqual(Profile.objects.count(), 1)
-        self.assertEqual(Project.objects.count(), 6)
-        self.assertEqual(Skill.objects.count(), 20)
+        self.assertEqual(Project.objects.count(), 8)
+        self.assertEqual(Skill.objects.count(), 24)
         self.assertEqual(Experience.objects.count(), 4)
 
     def test_is_idempotent(self):
@@ -323,7 +323,7 @@ class SeedCommandTests(APITestCase):
         self.assertEqual(
             (Profile.objects.count(), Project.objects.count(),
              Skill.objects.count(), Experience.objects.count()),
-            (1, 6, 20, 4),
+            (1, 8, 24, 4),
         )
 
     def test_if_empty_skips_when_content_exists(self):
@@ -345,7 +345,7 @@ class SeedCommandTests(APITestCase):
     def test_security_and_automation_projects_come_first(self):
         self.seed()
         results = self.client.get(reverse('project-list')).json()['results']
-        self.assertEqual(results[0]['title'], 'AI-Powered SOC Automation System')
+        self.assertEqual(results[0]['title'], 'Honeypot Lab & SIEM Detection Pipeline')
         self.assertEqual({p['category'] for p in results[:4]}, {'tool'})
 
     def test_brief_skills_present(self):
