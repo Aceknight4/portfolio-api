@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from .models import Profile, Project, Skill, Experience, ContactMessage
+from .models import PROJECT_TRACKS, Profile, Project, Skill, Experience, ContactMessage
 
 
 # ════════════════════════════════════════════════════════
@@ -27,7 +27,7 @@ class ProjectSerializer(serializers.ModelSerializer):
         model  = Project
         fields = [
             'id', 'title', 'description', 'category',
-            'category_display', 'tech_stack', 'live_url',
+            'category_display', 'tech_stack', 'tracks', 'live_url',
             'github_url', 'date_built', 'featured', 'order',
         ]
 
@@ -84,10 +84,20 @@ class AdminProjectSerializer(serializers.ModelSerializer):
         model  = Project
         fields = [
             'id', 'title', 'description', 'category',
-            'tech_stack', 'live_url', 'github_url',
+            'tech_stack', 'tracks', 'live_url', 'github_url',
             'date_built', 'featured', 'is_published',
             'order', 'created_at',
         ]
+
+    def validate_tracks(self, value):
+        if not isinstance(value, list):
+            raise serializers.ValidationError('Tracks must be a list.')
+        unknown = [t for t in value if t not in PROJECT_TRACKS]
+        if unknown:
+            raise serializers.ValidationError(
+                f"Unknown track(s): {', '.join(map(str, unknown))}. "
+                f"Use any of: {', '.join(PROJECT_TRACKS)}.")
+        return list(dict.fromkeys(value))  # drop duplicates, keep order
 
 
 class AdminSkillSerializer(serializers.ModelSerializer):

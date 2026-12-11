@@ -9,7 +9,7 @@ class ProfileAdmin(admin.ModelAdmin):
 
 @admin.register(Project)
 class ProjectAdmin(admin.ModelAdmin):
-    list_display   = ['title', 'category', 'date_built', 'featured', 'is_published', 'order']
+    list_display   = ['title', 'category', 'tracks', 'date_built', 'featured', 'is_published', 'order']
     list_filter    = ['category', 'featured', 'is_published']
     search_fields  = ['title', 'description']
     list_editable  = ['featured', 'is_published', 'order']

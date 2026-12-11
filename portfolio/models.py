@@ -29,6 +29,11 @@ class Profile(models.Model):
         super().save(*args, **kwargs)
 
 
+# Which "side" of the portfolio a project is shown on. A project can belong to several
+# (a bridge project, e.g. a SOC automation tool, appears on both sides).
+PROJECT_TRACKS = ('security', 'fullstack', 'automation')
+
+
 class Project(models.Model):
     """
     A portfolio project.
@@ -46,6 +51,9 @@ class Project(models.Model):
     description  = models.TextField()
     category     = models.CharField(max_length=20, choices=CATEGORY_CHOICES, default='web_app')
     tech_stack   = models.JSONField(default=list)
+    tracks       = models.JSONField(
+        default=list, blank=True,
+        help_text='Any of: security, fullstack, automation. Leave empty to let the site guess.')
     live_url     = models.URLField(blank=True)
     github_url   = models.URLField(blank=True)
     date_built   = models.DateField()

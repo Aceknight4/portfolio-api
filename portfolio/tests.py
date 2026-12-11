@@ -19,7 +19,7 @@ from django.urls import reverse
 from rest_framework import status
 from rest_framework.test import APITestCase
 
-from portfolio.models import ContactMessage, Experience, Profile, Project, Skill
+from portfolio.models import PROJECT_TRACKS, ContactMessage, Experience, Profile, Project, Skill
 
 SETTINGS_PATH = Path(__file__).resolve().parent.parent / 'portfolio_api' / 'settings.py'
 NETLIFY = 'https://moiport.netlify.app'
@@ -106,7 +106,7 @@ class ProjectApiTests(APITestCase):
         make_project('One')
         item = self.client.get(reverse('project-list')).json()['results'][0]
         self.assertEqual(set(item), {
-            'id', 'title', 'description', 'category', 'category_display', 'tech_stack',
+            'id', 'title', 'description', 'category', 'category_display', 'tech_stack', 'tracks',
             'live_url', 'github_url', 'date_built', 'featured', 'order',
         })
         self.assertNotIn('is_published', item)  # drafts flag stays admin-only
@@ -244,6 +244,27 @@ class AdminAccessTests(APITestCase):
         }, format='json')
         self.assertEqual(res.status_code, 201)
 
+    def test_tracks_are_validated_and_deduplicated(self):
+        self.client.force_authenticate(self.staff)
+        payload = {
+            'title': 'Tagged', 'description': 'd', 'category': 'tool',
+            'tech_stack': ['Python'], 'date_built': '2026-02-01',
+        }
+        ok = self.client.post(reverse('admin-project-list'),
+                              {**payload, 'tracks': ['security', 'automation', 'security']},
+                              format='json')
+        self.assertEqual(ok.status_code, 201)
+        self.assertEqual(ok.json()['tracks'], ['security', 'automation'])
+        bad = self.client.post(reverse('admin-project-list'),
+                               {**payload, 'title': 'Bad', 'tracks': ['marketing']}, format='json')
+        self.assertEqual(bad.status_code, 400)
+        self.assertIn('tracks', bad.json())
+
+    def test_tracks_default_to_empty_list_in_public_api(self):
+        make_project('Untagged')
+        item = self.client.get(reverse('project-list')).json()['results'][0]
+        self.assertEqual(item['tracks'], [])
+
     def test_login_endpoint_returns_token(self):
         res = self.client.post('/api/auth/login/', {'username': 'admin', 'password': 'pw-12345!'},
                                format='json')
@@ -313,7 +334,7 @@ class SeedCommandTests(APITestCase):
     def test_seeds_everything_once(self):
         self.seed()
         self.assertEqual(Profile.objects.count(), 1)
-        self.assertEqual(Project.objects.count(), 8)
+        self.assertEqual(Project.objects.count(), 9)
         self.assertEqual(Skill.objects.count(), 24)
         self.assertEqual(Experience.objects.count(), 4)
 
@@ -323,7 +344,7 @@ class SeedCommandTests(APITestCase):
         self.assertEqual(
             (Profile.objects.count(), Project.objects.count(),
              Skill.objects.count(), Experience.objects.count()),
-            (1, 8, 24, 4),
+            (1, 9, 24, 4),
         )
 
     def test_if_empty_skips_when_content_exists(self):
@@ -347,6 +368,17 @@ class SeedCommandTests(APITestCase):
         results = self.client.get(reverse('project-list')).json()['results']
         self.assertEqual(results[0]['title'], 'Honeypot Lab & SIEM Detection Pipeline')
         self.assertEqual({p['category'] for p in results[:4]}, {'tool'})
+
+    def test_every_seeded_project_has_valid_tracks(self):
+        self.seed()
+        for project in Project.objects.all():
+            self.assertTrue(project.tracks, project.title)
+            self.assertTrue(set(project.tracks) <= set(PROJECT_TRACKS), project.title)
+
+    def test_full_stack_apps_are_not_tagged_security(self):
+        self.seed()
+        cms = Project.objects.get(title='Developer Portfolio CMS')
+        self.assertEqual(cms.tracks, ['fullstack'])
 
     def test_brief_skills_present(self):
         self.seed()
