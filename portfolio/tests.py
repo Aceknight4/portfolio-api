@@ -347,6 +347,17 @@ class SeedCommandTests(APITestCase):
             (1, 9, 24, 4),
         )
 
+    def test_plain_seed_adds_a_missing_project_and_keeps_edits(self):
+        self.seed()
+        Project.objects.filter(title='SOC Alert Triage Tool').delete()
+        Project.objects.filter(title='Python Security Toolkit').update(description='Edited by owner')
+        self.seed()
+        self.assertEqual(Project.objects.count(), 9)
+        triage = Project.objects.get(title='SOC Alert Triage Tool')
+        self.assertEqual(triage.github_url, 'https://github.com/Aceknight4/soc-alert-triage')
+        self.assertEqual(
+            Project.objects.get(title='Python Security Toolkit').description, 'Edited by owner')
+
     def test_if_empty_skips_when_content_exists(self):
         make_project('Mine')
         self.seed('--if-empty')
