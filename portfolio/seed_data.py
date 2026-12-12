@@ -73,7 +73,7 @@ PROJECTS = [
   'tech_stack': ['Python', 'Suricata', 'Wazuh', 'MITRE ATT&CK', 'AbuseIPDB'],
   'tracks': ['security', 'automation'],
   'live_url': '',
-  'github_url': '',
+  'github_url': 'https://github.com/Aceknight4/soc-alert-triage',
   'date_built': '2026-12-01',
   'featured': False,
   'is_published': True,
