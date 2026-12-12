@@ -1,6 +1,6 @@
 # portfolio-api
 
-Django REST API behind the portfolio site (`moiport.netlify.app`).
+Django REST API behind the portfolio site (`anel-graph.netlify.app`).
 
 ## Endpoints
 
@@ -51,7 +51,7 @@ The service's own `*.onrender.com` hostname is allowed automatically.
 ```bash
 API=https://portfolio-api-x81w.onrender.com
 curl -i  $API/api/health/                                   # first call can take ~50 s (cold start)
-curl -si $API/api/projects/ -H 'Origin: https://moiport.netlify.app' | head -20
+curl -si $API/api/projects/ -H 'Origin: https://anel-graph.netlify.app' | head -20
 ```
 
 | Symptom | Cause | Fix |

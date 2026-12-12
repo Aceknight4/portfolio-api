@@ -22,7 +22,7 @@ from rest_framework.test import APITestCase
 from portfolio.models import PROJECT_TRACKS, ContactMessage, Experience, Profile, Project, Skill
 
 SETTINGS_PATH = Path(__file__).resolve().parent.parent / 'portfolio_api' / 'settings.py'
-NETLIFY = 'https://moiport.netlify.app'
+NETLIFY = 'https://anel-graph.netlify.app'
 
 
 def make_project(title='Project', **overrides):

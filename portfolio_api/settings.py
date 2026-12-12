@@ -171,7 +171,7 @@ CONTACT_FROM_EMAIL = config('CONTACT_FROM_EMAIL', default='Portfolio <onboarding
 # call and the site just looks empty.
 CORS_ALLOWED_ORIGINS = env_list(
     'CORS_ALLOWED_ORIGINS',
-    default='http://localhost:3000,http://127.0.0.1:3000,https://moiport.netlify.app',
+    default='http://localhost:3000,http://127.0.0.1:3000,https://anel-graph.netlify.app,https://moiport.netlify.app',
 )
 
 CORS_ALLOW_CREDENTIALS = True

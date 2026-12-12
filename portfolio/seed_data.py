@@ -128,7 +128,7 @@ PROJECTS = [
   'category': 'web_app',
   'tech_stack': ['Django', 'Django REST Framework', 'React', 'TypeScript', 'PostgreSQL'],
   'tracks': ['fullstack'],
-  'live_url': 'https://moiport.netlify.app',
+  'live_url': 'https://anel-graph.netlify.app',
   'github_url': 'https://github.com/Aceknight4/portfolio-frontend',
   'date_built': '2026-06-01',
   'featured': False,

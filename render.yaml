@@ -20,9 +20,9 @@ services:
       - key: DEBUG
         value: "false"
       - key: CORS_ALLOWED_ORIGINS
-        value: https://moiport.netlify.app
+        value: https://anel-graph.netlify.app,https://moiport.netlify.app   # drop the old address once the rename is done
       - key: CSRF_TRUSTED_ORIGINS
-        value: https://moiport.netlify.app
+        value: https://anel-graph.netlify.app,https://moiport.netlify.app
       - key: RESEND_API_KEY
         sync: false          # from resend.com > API Keys; enables the email copy of contact messages
       - key: CONTACT_TO_EMAIL
